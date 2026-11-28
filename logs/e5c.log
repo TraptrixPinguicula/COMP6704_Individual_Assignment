@@ -1,0 +1,14 @@
+[e5c] kappa=10 seed=0 done
+[e5c] kappa=10 seed=1 done
+[e5c] kappa=10 seed=2 done
+[e5c] kappa=100 seed=0 done
+[e5c] kappa=100 seed=1 done
+[e5c] kappa=100 seed=2 done
+[e5c] kappa=1000 seed=0 done
+[e5c] kappa=1000 seed=1 done
+[e5c] kappa=1000 seed=2 done
+[e5c] kappa=10000 seed=0 done
+[e5c] kappa=10000 seed=1 done
+[e5c] kappa=10000 seed=2 done
+[e5c] done -> C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\results\raw\e5c\summary.csv
+[e5c] total wall-clock 188.0s

@@ -1,0 +1,23 @@
+[e5a] selected alpha=0.5 (val mean E_rel=0.4747)
+[e5a] seed=0 sigma_rel=0.0 done
+[e5a] seed=0 sigma_rel=0.01 done
+[e5a] seed=0 sigma_rel=0.05 done
+[e5a] seed=0 sigma_rel=0.1 done
+[e5a] seed=1 sigma_rel=0.0 done
+[e5a] seed=1 sigma_rel=0.01 done
+[e5a] seed=1 sigma_rel=0.05 done
+[e5a] seed=1 sigma_rel=0.1 done
+[e5a] seed=2 sigma_rel=0.0 done
+[e5a] seed=2 sigma_rel=0.01 done
+[e5a] seed=2 sigma_rel=0.05 done
+[e5a] seed=2 sigma_rel=0.1 done
+[e5a] seed=3 sigma_rel=0.0 done
+[e5a] seed=3 sigma_rel=0.01 done
+[e5a] seed=3 sigma_rel=0.05 done
+[e5a] seed=3 sigma_rel=0.1 done
+[e5a] seed=4 sigma_rel=0.0 done
+[e5a] seed=4 sigma_rel=0.01 done
+[e5a] seed=4 sigma_rel=0.05 done
+[e5a] seed=4 sigma_rel=0.1 done
+[e5a] done -> C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\results\raw\e5a\summary.csv
+[e5a] total wall-clock 354.8s

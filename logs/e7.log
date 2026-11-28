@@ -1,0 +1,104 @@
+[e7] seed=0 lf=0.0001 A0_fista iter=928 t=0.85s kkt=9.13e-05
+[e7] seed=0 lf=0.0001 A1_restart iter=451 t=0.44s kkt=7.38e-05
+[e7] seed=0 lf=0.0001 A2_bb_restart iter=310 t=0.85s kkt=9.02e-05
+[e7] seed=0 lf=0.0001 A3_continuation iter=683 t=2.06s kkt=8.53e-05
+[e7] seed=0 lf=1e-05 A0_fista iter=3259 t=3.57s kkt=9.76e-05
+[e7] seed=0 lf=1e-05 A1_restart iter=1389 t=1.52s kkt=9.18e-05
+[e7] seed=0 lf=1e-05 A2_bb_restart iter=923 t=2.77s kkt=7.76e-05
+[e7] seed=0 lf=1e-05 A3_continuation iter=1537 t=4.26s kkt=9.56e-05
+[e7] seed=1 lf=0.0001 A0_fista iter=748 t=0.69s kkt=6.82e-05
+[e7] seed=1 lf=0.0001 A1_restart iter=357 t=0.35s kkt=8.68e-05
+[e7] seed=1 lf=0.0001 A2_bb_restart iter=230 t=0.54s kkt=4.00e-05
+[e7] seed=1 lf=0.0001 A3_continuation iter=568 t=1.32s kkt=8.28e-05
+[e7] seed=1 lf=1e-05 A0_fista iter=2595 t=2.41s kkt=7.24e-05
+[e7] seed=1 lf=1e-05 A1_restart iter=1100 t=1.04s kkt=8.46e-05
+[e7] seed=1 lf=1e-05 A2_bb_restart iter=705 t=2.15s kkt=7.60e-05
+[e7] seed=1 lf=1e-05 A3_continuation iter=1306 t=3.56s kkt=5.91e-05
+[e7] seed=2 lf=0.0001 A0_fista iter=879 t=0.79s kkt=9.35e-05
+[e7] seed=2 lf=0.0001 A1_restart iter=437 t=0.41s kkt=7.90e-05
+[e7] seed=2 lf=0.0001 A2_bb_restart iter=294 t=0.67s kkt=6.20e-05
+[e7] seed=2 lf=0.0001 A3_continuation iter=673 t=1.36s kkt=9.05e-05
+[e7] seed=2 lf=1e-05 A0_fista iter=3026 t=2.82s kkt=6.86e-05
+[e7] seed=2 lf=1e-05 A1_restart iter=1337 t=1.33s kkt=9.50e-05
+[e7] seed=2 lf=1e-05 A2_bb_restart iter=845 t=2.86s kkt=8.76e-05
+[e7] seed=2 lf=1e-05 A3_continuation iter=1509 t=5.21s kkt=9.13e-05
+[e7] seed=3 lf=0.0001 A0_fista iter=815 t=0.83s kkt=8.66e-05
+[e7] seed=3 lf=0.0001 A1_restart iter=390 t=0.39s kkt=8.00e-05
+[e7] seed=3 lf=0.0001 A2_bb_restart iter=262 t=0.66s kkt=7.23e-05
+[e7] seed=3 lf=0.0001 A3_continuation iter=643 t=1.44s kkt=9.17e-05
+[e7] seed=3 lf=1e-05 A0_fista iter=2831 t=2.75s kkt=8.23e-05
+[e7] seed=3 lf=1e-05 A1_restart iter=1269 t=1.19s kkt=8.99e-05
+[e7] seed=3 lf=1e-05 A2_bb_restart iter=783 t=2.49s kkt=8.80e-05
+[e7] seed=3 lf=1e-05 A3_continuation iter=1452 t=4.99s kkt=9.97e-05
+[e7] seed=4 lf=0.0001 A0_fista iter=872 t=0.84s kkt=8.18e-05
+[e7] seed=4 lf=0.0001 A1_restart iter=407 t=0.39s kkt=9.85e-05
+[e7] seed=4 lf=0.0001 A2_bb_restart iter=263 t=0.65s kkt=9.43e-05
+[e7] seed=4 lf=0.0001 A3_continuation iter=646 t=1.36s kkt=7.96e-05
+[e7] seed=4 lf=1e-05 A0_fista iter=3033 t=2.65s kkt=8.06e-05
+[e7] seed=4 lf=1e-05 A1_restart iter=1302 t=1.19s kkt=8.72e-05
+[e7] seed=4 lf=1e-05 A2_bb_restart iter=885 t=2.55s kkt=7.40e-05
+[e7] seed=4 lf=1e-05 A3_continuation iter=1437 t=4.08s kkt=9.66e-05
+[e7] mask=0 selected lam_frac=0.003
+[e7] mask=0 img=0 done
+[e7] mask=0 img=1 done
+[e7] mask=0 img=2 done
+[e7] mask=0 img=3 done
+[e7] mask=0 img=4 done
+[e7] mask=0 img=5 done
+[e7] mask=0 img=6 done
+[e7] mask=0 img=7 done
+[e7] mask=0 img=8 done
+[e7] mask=0 img=9 done
+[e7] mask=0 img=10 done
+[e7] mask=0 img=11 done
+[e7] mask=0 img=12 done
+[e7] mask=0 img=13 done
+[e7] mask=0 img=14 done
+[e7] mask=0 img=15 done
+[e7] mask=0 img=16 done
+[e7] mask=0 img=17 done
+[e7] mask=0 img=18 done
+[e7] mask=0 img=19 done
+[e7] mask=1 selected lam_frac=0.001
+[e7] mask=1 img=0 done
+[e7] mask=1 img=1 done
+[e7] mask=1 img=2 done
+[e7] mask=1 img=3 done
+[e7] mask=1 img=4 done
+[e7] mask=1 img=5 done
+[e7] mask=1 img=6 done
+[e7] mask=1 img=7 done
+[e7] mask=1 img=8 done
+[e7] mask=1 img=9 done
+[e7] mask=1 img=10 done
+[e7] mask=1 img=11 done
+[e7] mask=1 img=12 done
+[e7] mask=1 img=13 done
+[e7] mask=1 img=14 done
+[e7] mask=1 img=15 done
+[e7] mask=1 img=16 done
+[e7] mask=1 img=17 done
+[e7] mask=1 img=18 done
+[e7] mask=1 img=19 done
+[e7] mask=2 selected lam_frac=0.003
+[e7] mask=2 img=0 done
+[e7] mask=2 img=1 done
+[e7] mask=2 img=2 done
+[e7] mask=2 img=3 done
+[e7] mask=2 img=4 done
+[e7] mask=2 img=5 done
+[e7] mask=2 img=6 done
+[e7] mask=2 img=7 done
+[e7] mask=2 img=8 done
+[e7] mask=2 img=9 done
+[e7] mask=2 img=10 done
+[e7] mask=2 img=11 done
+[e7] mask=2 img=12 done
+[e7] mask=2 img=13 done
+[e7] mask=2 img=14 done
+[e7] mask=2 img=15 done
+[e7] mask=2 img=16 done
+[e7] mask=2 img=17 done
+[e7] mask=2 img=18 done
+[e7] mask=2 img=19 done
+[e7] total wall-clock 1647.2s

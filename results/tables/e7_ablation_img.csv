@@ -1,0 +1,6 @@
+variant,PSNR,PSNR_d,time
+A0_fista,24.034,,3.896
+A1_restart,24.046,,3.848
+A2_bb_restart,24.014,,8.821
+A3_continuation,23.753,,8.207
+A4_debias,23.753,23.53,0.0

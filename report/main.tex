@@ -1,0 +1,471 @@
+\documentclass{article}
+
+% NeurIPS 2025 template: compile on Overleaf with neurips_2025.sty in the project.
+\usepackage[preprint]{neurips_2025}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+
+\title{Proximal Splitting Algorithms for Sparse Recovery: Convergence, Phase Transitions, and a Restarted FISTA Variant}
+
+\author{Weipeng YAO \\
+  26027694r \\
+  The Hong Kong Polytechnic University \\
+  \texttt{COMP 6704 Advanced Topics in Optimization, Fall 2026} \\
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recovering a sparse signal from an underdetermined linear system is a canonical convex, non-smooth optimization problem at the heart of compressed sensing. Existing studies usually evaluate one algorithm family on its own benchmarks, so the relative behavior of proximal-gradient, splitting, primal--dual, coordinate, and greedy methods under a common protocol remains unclear. We benchmark seven solver families---ISTA, FISTA, restarted FISTA, ADMM, PDHG, coordinate descent, and orthogonal matching pursuit---on a single Lasso formulation, using synthetic sparse vectors and public Olivetti-face and natural-image data, with matched seeds, tuning budgets, and KKT certificates. We further propose \textsc{SAR-FISTA}, a practical accelerated proximal-gradient variant that combines safeguarded Barzilai--Borwein steps, adaptive restart, and $\lambda$-continuation; support debiasing is evaluated as a post-processing step shared by every method. Experiments characterize (i) empirical convergence rates and time-to-tolerance, (ii) phase-transition boundaries in the measurement-rate/sparsity plane, (iii) stability under noise, regularization, and conditioning, (iv) computational scaling, and (v) the contribution of each \textsc{SAR-FISTA} component.
+Our results show that (i) at a matched budget, restarted FISTA reaches the
+KKT tolerance 20--30$\times$ faster than ISTA and ADMM, with restart
+contributing 52\% and safeguarded BB a further 33\% of the gain while
+$\lambda$-continuation adds overhead in the noise-free regime; (ii) all convex
+methods share the same phase-transition boundary once KKT-filtered, so apparent
+boundary shifts of budget-limited runs quantify computational, not statistical,
+differences; (iii) OMP matches convex methods at low noise but degrades sharply
+at high noise; (iv) restart is the component that most reduces sensitivity to
+conditioning (5.9$\times$ iteration growth from $\kappa_A{=}10$ to $10^4$ vs
+16--20$\times$ for ISTA/FISTA); and (v) on real images, partial-DCT sensing
+with a wavelet basis beats Gaussian sensing by $\approx$3~dB at matched
+sampling rates (faces 28.6 vs.\ 25.5~dB at 25\% sampling; natural patches 26.9
+vs.\ 23.9), while support debiasing---effective to machine precision on exactly
+sparse signals---is neutral-to-negative on compressible images. Code and
+configurations are available at \url{https://github.com/TraptrixPinguicula/COMP-6804---Proximal-Splitting-Algorithms-for-Sparse-Recovery.git}.
+\end{abstract}
+
+\section{Introduction}
+
+Recovering a sparse signal from few linear measurements is a canonical
+convex, non-smooth optimization problem: measurements are underdetermined
+($m<n$), so the data term alone cannot identify the solution, and the
+$\ell_1$ relaxation---the Lasso~\eqref{eq:lasso}---trades a non-smooth,
+separable penalty for sparsity. The same composite structure drives
+applications from MRI acceleration~\citep{lustig2007} to sensor networks.
+Decades of work produced solver families with very different mathematics:
+proximal gradients~\citep{daubechies2004,beck2009}, operator
+splitting~\citep{boyd2011}, primal--dual~\citep{chambolle2011}, coordinate
+descent~\citep{friedman2010}, and greedy pursuit~\citep{tropp2004}. Each family
+has strong theory in isolation, but their relative behavior on identical
+instances---identical $\lambda$, tolerance, and tuning budget---is rarely
+reported. This paper provides that comparison and asks: \emph{(RQ1)} how do
+solution quality, empirical rate, and time-to-tolerance differ across families?
+\emph{(RQ2)} do their empirical phase-transition boundaries in the
+$(\delta, \rho)$ plane differ, and are the differences statistical or
+computational? \emph{(RQ3)} can a practical combination of safeguarded
+Barzilai--Borwein steps, adaptive restart, and continuation (our
+\textsc{SAR-FISTA}) beat its components, and where does each gain come from?
+\emph{(RQ4)} how do sparsity basis and sensing design interact on real images?
+
+Our contributions are: (1) a unified benchmark of seven solver families on the
+same Lasso instances with matched seeds, tuning budgets, stopping rules, and
+KKT/dual certificates; (2) \textsc{SAR-FISTA} with a component-level ablation
+that isolates restart, BB, continuation, and debiasing; (3) a phase-transition
+study that separates statistical from computational failure using a converged
+reference; (4) stability sweeps over noise, $\lambda$, and conditioning; and
+(5) real-image experiments over DCT/wavelet bases and Gaussian/partial-DCT
+sensing. This work is deliberately distinct from our group project
+(deep-network optimizer comparison): convex vs.\ non-convex, proximal/splitting
+vs.\ stochastic optimizers, and optimality certificates vs.\ training curves.
+
+\section{Related Work}
+
+Compressed sensing theory gives recovery conditions---RIP
+\citep{candes2005,candes2006}, coherence, and the universal phase transition
+in $(\delta,\rho)$~\citep{donoho2005,donoho2009}; under noise, Lasso error is
+$O(\sigma\sqrt{k\log n})$ under restricted-eigenvalue conditions
+\citep{bickel2009,negahban2012}. First-order methods for the Lasso start with
+iterative soft-thresholding~\citep{daubechies2004} and FISTA's optimal
+$O(1/k^2)$~\citep{beck2009}; adaptive restart~\citep{odonoghue2015} recovers
+linear rates under local strong convexity, and two-point (BB) steps
+\citep{barzilai1988} with backtracking~\citep{scheinberg2014} reduce the
+constant. Splitting methods---ADMM~\citep{boyd2011,eckstein1992} and
+primal--dual~\citep{chambolle2011}---target distributed settings and imaging,
+with $O(1/k)$ ergodic rates and linear rates under additional
+assumptions~\citep{deng2016}. Coordinate descent~\citep{friedman2010,tseng2001}
+and greedy pursuit~\citep{pati1993,tropp2004} are the workhorses of statistics
+and sparse approximation. Homotopy/continuation schemes~\citep{efron2004,xiao2013}
+trade path-tracking cost for warm starts. Benchmarks comparing several of these
+families on identical Lasso instances with certificates remain scarce---the gap
+this paper fills.
+
+\section{Problem Formulation}
+\label{sec:formulation}
+
+Let $x^\star \in \mathbb{R}^n$ be a $k$-sparse vector and $A \in \mathbb{R}^{m\times n}$
+a known measurement matrix with $m < n$. We observe
+\begin{equation}
+y = A x^\star + \varepsilon, \qquad \varepsilon \sim \mathcal{N}(0, \sigma^2 I_m).
+\label{eq:model}
+\end{equation}
+For images, $u = \Psi^\top x$ with an orthonormal sparsity basis $\Psi$
+(2-D DCT or periodized orthogonal wavelet), $y = \Phi u + \varepsilon$, and
+$A = \Phi \Psi^\top$ is the effective sensing matrix; we use Gaussian and
+variable-density partial-DCT sensing operators $\Phi$ with
+$\Phi \neq \Psi$ (masking the DCT coefficients of a DCT-sparse image is not
+compressed sensing).
+
+\textbf{Estimator.} We solve the Lasso / basis-pursuit denoising problem
+\begin{equation}
+\boxed{\;\hat x(\lambda) \in \arg\min_{x \in \mathbb{R}^n}
+F_\lambda(x) = \tfrac12 \lVert Ax - y \rVert_2^2 + \lambda \lVert x \rVert_1\;}
+\label{eq:lasso}
+\end{equation}
+with $\lambda = \rho \lambda_{\max}$, $\lambda_{\max} = \lVert A^\top y \rVert_\infty$
+(the smallest $\lambda$ at which $x=0$ is optimal), so $\rho \in (0,1]$ is
+comparable across instances.
+
+\textbf{Optimality certificates.} With $r = y - A\hat x$ and columns $a_j$ of $A$,
+the KKT conditions read
+\[
+A^\top r \in \lambda\, \partial \lVert \hat x \rVert_1
+\;\Longleftrightarrow\;
+\begin{cases}
+|a_j^\top r| \le \lambda, & \hat x_j = 0,\\
+a_j^\top r = \lambda\, \mathrm{sign}(\hat x_j), & \hat x_j \neq 0,
+\end{cases}
+\]
+and we measure the normalized KKT residual
+\[
+\mathrm{KKT}(x)=\frac{1}{\lambda}\max\Big\{
+\max_{j:\,x_j=0}\bigl(|a_j^\top r|-\lambda\bigr)_+,\;
+\max_{j:\,x_j\ne0}\bigl|a_j^\top r-\lambda\,\mathrm{sign}(x_j)\bigr|
+\Big\},
+\]
+which equals zero iff $x$ is optimal (convexity). As a second certificate we use
+the certified dual gap: for any $x$,
+$u = r \min(1, \lambda/\lVert A^\top r\rVert_\infty)$ is dual-feasible for
+$\max_u -\tfrac12\lVert u\rVert^2 + \langle u, y\rangle$ s.t.\
+$\lVert A^\top u \rVert_\infty \le \lambda$, and
+$\mathrm{gap}(x) = F_\lambda(x) + \tfrac12\lVert u\rVert^2 - \langle u, y\rangle \ge 0$,
+tight at the optimum. The gap costs one extra $A^\top r$ per evaluation and is
+free for ISTA/FISTA (where $A^\top r$ is the gradient).
+
+\textbf{Recovery theory.} If $A$ satisfies the restricted isometry property with
+$\delta_{2k} < \sqrt{2}-1$, basis pursuit recovers every $k$-sparse $x^\star$
+\citep{candes2005, candes2006}; Gaussian matrices attain this with
+$m \gtrsim k \log(n/k)$, and the phase transition in the
+$(\delta = m/n, \rho = k/m)$ plane is universal \citep{donoho2005, donoho2009}.
+Under noise, $\lambda \gtrsim \lVert A^\top\varepsilon\rVert_\infty$ stabilizes
+the estimate to $O(\sigma\sqrt{k\log n})$ error \citep{bickel2009, negahban2012}.
+
+\section{Algorithms}
+\label{sec:algorithms}
+
+All first-order and splitting methods target the composite problem
+$\min_x f(x) + g(x)$ with $f(x)=\tfrac12\lVert Ax-y\rVert^2$
+($L$-smooth, $L=\lVert A\rVert_2^2$ estimated by power iteration, shared by all
+methods) and $g(x)=\lambda\lVert x\rVert_1$ with proximal operator equal to
+soft-thresholding $S_\tau(v) = \mathrm{sign}(v)\max(|v|-\tau,0)$.
+
+\begin{table}[h]
+\caption{Baselines. Per-iteration cost for dense $A$; transform operators cost
+$O(n\log n)$ per matvec. Convergence guarantees assume convex $f$ with
+$L$-Lipschitz gradient unless noted.}
+\label{tab:algorithms}
+\centering
+\small
+\begin{tabular}{llll}
+\toprule
+Method & Family & Core update & Guarantee \\
+\midrule
+ISTA & proximal gradient & $x^{k+1}=S_{\lambda/L}\bigl(x^k-\tfrac1L A^\top(Ax^k-y)\bigr)$ & $O(1/k)$ \citep{daubechies2004} \\
+FISTA & accelerated PG & momentum $\beta_k=(t_k-1)/t_{k+1}$ & $O(1/k^2)$ \citep{beck2009} \\
+FISTA-R & FISTA + restart & gradient-scheme restart \citep{odonoghue2015} & linear (local strong convexity) \\
+ADMM & operator splitting & $x$-update via cached Cholesky of $A^\top A+\rho I$ & $O(1/k)$ ergodic \citep{boyd2011} \\
+PDHG & primal--dual & Chambolle--Pock, $\tau=\sigma=0.99/\sqrt{L}$ & $O(1/k)$ gap \citep{chambolle2011} \\
+CD & coordinate descent & cyclic, residual maintained, dense only & global \citep{tseng2001} \\
+OMP & greedy & correlation + least-squares refit & exact under RIP \citep{tropp2004} \\
+LassoLars & homotopy & exact path (small-$n$ reference only) & exact \citep{efron2004} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{\textsc{SAR-FISTA} (safeguarded adaptive-restart FISTA).}
+We combine three practical accelerators into one scheme
+(Algorithm~\ref{alg:sar}): (i) \emph{Barzilai--Borwein steps}
+$s = y^k - y^{k-1}$, $z = g^k - g^{k-1}$ (differences on the same extrapolated
+sequence), $\alpha_{BB} = \langle s,s\rangle/\langle s,z\rangle$ when
+$\langle s,z\rangle > 0$ and $\alpha_{\max}$ otherwise, clipped to
+$[1/L, \alpha_{\max}]$ --- the lower clip follows from the descent lemma, and
+backtracking on the majorization condition
+$F(x^{\mathrm{new}}) \le F(y^k) + \langle g, d\rangle + \lVert d\rVert^2/(2\alpha)$
+corrects any overstep; (ii) \emph{adaptive restart} on the gradient and/or
+function schemes; (iii) a \emph{geometric $\lambda$-continuation} from
+$\lambda_{\max}$ to the target with warm starts. Total iterations never exceed
+the budget, and wall-clock includes all stages. We do not claim a new worst-case
+rate: \textsc{SAR-FISTA} is a composition of known components
+\citep{barzilai1988, scheinberg2014, odonoghue2015, xiao2013}, and its value is
+established empirically through the ablation of Section~\ref{sec:results}.
+
+\begin{algorithm}[h]
+\caption{\textsc{SAR-FISTA} (one continuation stage)}
+\label{alg:sar}
+\begin{algorithmic}[1]
+\STATE Input: $A, y, \lambda, L, x^0, \alpha_0, \alpha_{\max}$
+\STATE $x^{\mathrm{prev}} \leftarrow x^0$, $t \leftarrow 1$, $\alpha \leftarrow \alpha_0$
+\FOR{$k = 0, 1, \dots$}
+\STATE $t' \leftarrow \frac{1+\sqrt{1+4t^2}}{2}$, $\beta \leftarrow (t-1)/t'$
+\STATE $y^k \leftarrow x^k + \beta(x^k - x^{\mathrm{prev}})$, $g \leftarrow A^\top(A y^k - y)$
+\IF{$k \ge 1$ and $\langle s, z\rangle > 0$ for $s = y^k-y^{k-1}$, $z = g^k-g^{k-1}$}
+\STATE $\alpha \leftarrow \mathrm{clip}(\langle s,s\rangle/\langle s,z\rangle, 1/L, \alpha_{\max})$
+\ELSE \STATE $\alpha \leftarrow \alpha_{\max}$
+\ENDIF
+\REPEAT \STATE $x^{\mathrm{new}} \leftarrow S_{\alpha\lambda}(y^k - \alpha g)$
+\UNTIL{$F(x^{\mathrm{new}}) \le F(y^k)+\langle g,d\rangle+\lVert d\rVert^2/(2\alpha)$ or $\alpha \le 1/L$}
+\IF{$\langle y^k-x^{\mathrm{new}}, x^{\mathrm{new}}-x^k\rangle > 0$ or $F(x^{\mathrm{new}}) > F(x^k)$}
+\STATE $t \leftarrow 1$; $x^{\mathrm{new}} \leftarrow S_{\alpha\lambda}\bigl(x^k-\alpha A^\top(A x^k-y)\bigr)$
+\ELSE \STATE $t \leftarrow t'$
+\ENDIF
+\STATE $x^{\mathrm{prev}}, x^k \leftarrow x^k, x^{\mathrm{new}}$
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\paragraph{Support debiasing (post-processing, shared by all methods).}
+Given $\hat S = \{j : |\hat x_j| > \tau \lVert \hat x\rVert_\infty\}$ with
+$\tau = 10^{-4}$, refit least squares on $\hat S$: direct solve when
+$|\hat S| \le 0.9 m$ (dense $A$), LSQR on the masked operator otherwise. When
+$|\hat S| > 0.9m$ the refit is severely underdetermined and the min-norm
+solution overfits (we observe PSNR collapse), so debiasing is skipped and this
+is recorded.
+
+\paragraph{Conditioning.}
+Since $m < n$, $A^\top A$ is rank-deficient and the Lasso objective is never
+strongly convex; a conditioning study must therefore use the spectral condition
+of the measurement matrix, $\kappa_A = \sigma_{\max}(A)/\sigma_{\min}(A)$.
+On the true support $S$, the effective problem conditioning satisfies
+$L/\mu_{\mathrm{RSC}} \in [1, \kappa_A^2]$ with
+$\mu_{\mathrm{RSC}} = \sigma_{\min}(A_S)^2 \ge \sigma_{\min}(A)^2$. Restart and
+linear convergence claims apply under local strong convexity / quadratic growth
+only.
+
+\section{Experimental Setup}
+
+\paragraph{Hardware and software.} All experiments run on one laptop
+(AMD Ryzen 9 8940HX, 16C/32T, 32~GB RAM, Windows 11; Python 3.13.5 with NumPy
+2.1.3 / SciPy 1.15.3 / scikit-learn 1.6.1 / scikit-image 0.25.0 / PyWavelets
+1.8.0; CPU-only). Dense matrix--vector products are MKL-based and
+memory-bandwidth bound (measured $\approx$38~GB/s, thread-independent); we fix
+\texttt{MKL\_NUM\_THREADS=32} and report 1-vs-32-thread scaling separately.
+
+\paragraph{Data.} Synthetic $k$-sparse signals with Gaussian nonzero entries
+($n\in\{256,\dots,16384\}$); the Olivetti faces dataset (64$\times$64, 400
+images, split \emph{by subject}: subjects 0--1 validation, 2--11 test); four
+bundled scikit-image photographs (512$\times$512, sixteen 128$\times$128 test
+patches); and the Shepp--Logan phantom as a structured-sensing demo.
+
+\paragraph{Sensing.} S1: Gaussian $\Phi$ with orthonormal 2-D DCT basis; S2:
+Gaussian $\Phi$ with periodized db4 wavelet; S3: variable-density partial-DCT
+mask (low-frequency block + uniform random) with db4. All operators satisfy
+$\langle Ax,y\rangle=\langle x,A^\top y\rangle$ to $10^{-10}$.
+
+\paragraph{Protocol.} One $L=\lVert A\rVert_2^2$ (power iteration, shared),
+one $\lambda$ per (sensing, basis, $\delta$) selected on validation by PSNR,
+stopping on normalized KKT $\le 10^{-4}$ with fixed budgets per experiment,
+$\ge$5 seeds (10 per phase-transition cell), failures logged not dropped.
+Images use a fixed 300-iteration budget (the budget at which $\lambda$ was
+selected) and report raw vs.\ debiased PSNR. Deviations from the original
+design: dense Gaussian sensing at 128$\times$128 is bandwidth-bound
+($\approx$28~ms/gemv), so natural-image S2 runs at $\delta=0.25$ only; CD runs
+on 20 faces (Python-loop bound); memory measured via psutil RSS (tracemalloc
+does not track NumPy buffers).
+
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig1_phase_transition.pdf}
+\caption{Phase transitions (E3): success rate over the $(\delta,\rho)$ plane
+(10 seeds/cell). Red contour: the method's own 50\% boundary; dashed black:
+the converged reference (FISTA, 20k iterations). Panels where the red contour
+lies inside the black one show purely computational truncation.}
+\label{fig:phase}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig2_convergence.pdf}
+\caption{Convergence (E2, $n=1024$, $\lambda=10^{-4}\lambda_{\max}$, 5 seeds):
+(a) relative objective gap vs.\ iterations (log-log); (b) gap vs.\ normalized
+wall-clock; (c) KKT residual; (d) support churn. SAR's curve shows its final
+continuation stage (early stages solve larger $\lambda$).}
+\label{fig:conv}
+\end{figure}
+
+\paragraph{Correctness (E1).} Every solver agrees with scikit-learn's Lasso
+on small instances (relative objective difference $<10^{-5}$, final KKT
+$<10^{-3}$); adjoint and perfect-reconstruction errors are $<10^{-10}$ and
+$<10^{-12}$; a control experiment where $\Phi$ masks the DCT coefficients of a
+DCT-sparse image (degenerate ``sensing'') yields 8.5~dB vs.\ 24.5~dB for proper
+Gaussian sensing, guarding against the classic same-basis trap.
+
+\paragraph{Convergence (E2, Fig.~\ref{fig:conv}).}
+On $n=1024$, $m=512$, $k=50$, $\lambda=10^{-4}\lambda_{\max}$ (noise-free),
+all convex methods converge to the \emph{same} solution (relative recovery
+error $3.15\times10^{-4}$ on every seed --- the $\ell_1$ shrinkage bias at this
+$\lambda$), which is itself a strong correctness check. Iterations to
+KKT$\le10^{-4}$ (mean of 5 seeds): \textsc{FISTA-restart} 408, \textsc{SAR} 643,
+FISTA 848, CD 1400 sweeps, PDHG 4879, ISTA 11617, ADMM 11680; wall-clock:
+0.36\,s, 1.3\,s, 0.71\,s, 14.3\,s, 4.2\,s, 9.5\,s, 20.1\,s. OMP with oracle
+$k=50$ recovers to machine precision ($2.8\times10^{-15}$) but solves a
+different problem (no $\lambda$). Empirical log-log slopes (fit over 10--80\%
+of iterations) are $-0.96\pm0.02$ (ISTA), $-0.97$ (ADMM, PDHG), $-1.00$ (CD),
+$-3.99\pm0.10$ (FISTA; faster than the worst-case $-2$ because the tail is
+locally quadratic), and $-1.51$ (restart flattens the envelope). The certified
+dual gap closes to $<10^{-12}$ together with KKT, confirming the certificate is
+tight.
+
+\paragraph{Phase transitions (E3, Fig.~\ref{fig:phase}).}
+On the $(\delta,\rho)$ grid ($n=256$, 10 seeds/cell), success
+$= E_{\rm rel}\le10^{-3}$ with KKT$\le10^{-4}$ (OMP: $E_{\rm rel}$ only).
+The converged reference (FISTA, 20k iterations) places the Lasso estimator's
+50\% boundary at $\delta^\star=0.1$ for $\rho\le0.2$, rising to 0.5 at
+$\rho=0.35$ and $\ge0.9$ for $\rho\ge0.4$. OMP's boundary coincides at low
+$\rho$ and sits inside (0.2--0.6) at $\rho=0.3$--0.35. Budget-limited runs
+(2000 iterations) shift the boundary right by 0.1--0.3 in $\delta$ for
+FISTA/SAR and rarely reach the tolerance for ISTA/ADMM/PDHG---the gap between
+each panel's red (own) and dashed black (reference) contour quantifies
+\emph{computational} cost, not statistical failure. Concretely, at the
+interior cell $(\delta{=}0.5,\rho{=}0.2)$ the estimator always succeeds but
+ISTA/ADMM/PDHG report 0\% success and CD 10\% within 2000 iterations
+(non-convergence fractions across the grid: ISTA 99.6\%, ADMM 99.8\%, PDHG
+95.2\%, vs.\ FISTA 48.8\% and the 20k-iteration reference 6.9\%). At finite $\lambda$ the
+solutions carry 1--10 spurious entries of magnitude $\sim10^{-4}$ (support F1
+0.86--0.99 at $\rho=0.15$), so exact-support criteria are inappropriate for
+finite-$\lambda$ Lasso transitions.
+
+\paragraph{Image reconstruction (E4, Figs.~\ref{fig:panel},~\ref{fig:images}).}
+On 60 test faces (64$\times$64, 3 mask seeds), partial-DCT + db4 (S3) reaches
+24.0 / 28.6 / 35.1~dB PSNR at $\delta=0.1/0.25/0.5$, versus 21.0 / 25.5 / 30.6
+for Gaussian + DCT (S1) and 18.6 / 24.1 / 30.3 for Gaussian + db4 (S2): the
+low-frequency-retaining structured mask beats Gaussian sensing by $\approx$3~dB
+at matched $\delta$ (H6 confirmed for sensing design), while on faces the DCT
+basis beats db4 (faces are globally smooth --- a partial falsification of the
+wavelet-preference hypothesis). At $\delta\ge0.25$ the accelerated methods
+agree within 0.2~dB on S1/S3, while on S2 at $\delta=0.25$ budget-limited gaps
+remain (PDHG 11.8, SAR 21.6 vs.\ FISTA 24.1); at $\delta=0.1$ gaps widen
+(PDHG 12.0 vs.\ FISTA 21.0 on S1; ADMM 6.2 on S2), quantifying per-iteration
+efficiency on harder instances. On natural 128$\times$128 patches S3 gives 26.9 / 31.8~dB at
+$\delta=0.25/0.5$ versus 23.9~dB for Gaussian+db4 at $\delta=0.25$; the
+Shepp--Logan phantom under S3 reaches 26.5 / 40.5~dB. Support debiasing is
+neutral-to-negative on images everywhere (25.48$\to$25.12, 28.57$\to$28.07,
+23.75$\to$23.53), with most S2 refits skipped as ill-posed
+($|\hat S|>0.9m$): for compressible signals the support is fuzzy, so the
+least-squares refit buys no bias reduction --- debiasing pays off only in the
+exact-sparse regime.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_reconstruction.pdf}
+\caption{Reconstruction panel (E4): one Olivetti face (left, three sampling
+rates) and one natural patch (right, two rates) under partial-DCT + db4
+sensing; rows are the original and the four solver reconstructions at the
+matched 300-iteration budget. Per-cell PSNR in dB.}
+\label{fig:panel}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig4_images.pdf}
+\caption{Image statistics (E4): PSNR vs.\ $\delta$ with 95\% bootstrap CIs;
+raw vs.\ debiased PSNR; time-quality scatter.}
+\label{fig:images}
+\end{figure}
+
+\paragraph{Stability (E5, Fig.~\ref{fig:stability}).}
+\emph{Noise:} all convex methods share identical $E_{\rm rel}$
+(0 / 0.113 / 0.461 / 0.749 at relative noise 0 / 0.01 / 0.05 / 0.1) since they
+solve the same estimator; OMP is better at low noise (0.066 at 0.01) and
+collapses at high noise (0.916 at 0.1). \emph{$\lambda$:} the $E_{\rm rel}$
+curve is U-shaped with optimum at $\lambda\approx0.1\lambda_{\max}$ for 5\%
+noise; deviations among methods appear only at $\lambda\le10^{-3}\lambda_{\max}$
+where near-BP conditioning slows first-order methods (a convergence effect, not
+a statistical one). \emph{Conditioning:} iterations to KKT from
+$\kappa_A=10$ to $10^4$ grow 19$\times$ (ISTA, 24k$\to$469k), 16$\times$ (FISTA,
+1.6k$\to$25k), 20$\times$ (SAR, 1.4k$\to$29k), while \textsc{FISTA-restart}
+grows only 5.9$\times$ (667$\to$4.0k); PDHG/ADMM hit their budgets at high
+$\kappa$. Restart, not BB, is the component that buys conditioning robustness.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig5_stability.pdf}
+\caption{Stability (E5): (a) $E_{\rm rel}$ vs.\ relative noise; (b)
+$E_{\rm rel}$ vs.\ $\lambda/\lambda_{\max}$ (U-curve, 5\% noise); (c) iterations
+to KKT vs.\ $\kappa_A$.}
+\label{fig:stability}
+\includegraphics[width=0.95\linewidth]{figures/fig6_scaling_ablation.pdf}
+\caption{(a) Per-iteration time vs.\ $n$; (b) 32-vs-1-thread speedup; (c) E7
+ablation: iterations to KKT for FISTA $+$restart $+$BB $+$continuation.}
+\label{fig:scale}
+\end{figure}
+
+\paragraph{Scaling (E6, Fig.~\ref{fig:scale}).}
+Per-iteration time for FISTA: 0.02\,ms ($n{=}256$), 0.12 ($n{=}1024$), 3.27
+($n{=}4096$ dense), 2.07 ($n{=}16384$ transform operator) --- dense matvecs
+scale superlinearly (bandwidth-bound), transform operators restore near-linear
+cost. SAR costs 3--4$\times$ per iteration (backtracking evaluations); ADMM
+reaches 37.9\,ms/iter at $n{=}4096$ (Cholesky back-substitution $O(n^2)$).
+MKL threading yields only 1.2--1.7$\times$ (gemv is bandwidth-bound), an honest
+hardware note.
+
+\paragraph{Ablation (E7, Fig.~\ref{fig:scale}).}
+At $\lambda=10^{-4}\lambda_{\max}$: FISTA 848 iterations; $+$restart 408
+($-52\%$); $+$BB 272 ($-68\%$ cumulative); $+$continuation 643 ($+58\%$ back
+up) --- at $\lambda=10^{-5}$: 2949 $\to$ 1279 $\to$ 828 $\to$ 1448. In the
+noise-free exact-recovery regime the continuation path costs more than it
+saves; restart carries the gain, BB a further third. Support debiasing removes
+the shrinkage bias entirely ($E_{\rm rel}$ $3.15\times10^{-4}\to10^{-16}$) on
+synthetic data; on images it is neutral-to-slightly-negative (23.75$\to$23.53~dB
+on faces, 38 refits by LSQR and 22 skipped as ill-posed), because for
+compressible signals the support is fuzzy and the refit buys no bias reduction.
+Support churn stabilizes (10 consecutive iterations with churn $<10^{-3}$)
+before the KKT tolerance is reached for every accelerated method.
+
+\section{Discussion and Limitations}
+
+Several caveats bound our conclusions. (i) The study is mid-scale
+($n\le16384$, $m\le4096$) on one CPU-only machine; dense sensing at larger
+scale is bandwidth-bound, and we do not extrapolate to MRI/CT sizes. (ii)
+Fixed DCT/db4 bases are not state-of-the-art image priors; PSNR values
+contextualize algorithmic differences, not reconstruction quality per se.
+(iii) OMP receives the oracle sparsity in the phase-transition experiment; this
+is favorable information, and OMP does not minimize the Lasso objective (its
+KKT is vacuous, and its convergence curves are not directly comparable).
+(iv) \textsc{SAR-FISTA} composes known components; we claim no new worst-case
+rate, and its ablation shows continuation can \emph{hurt} in regimes where a
+warm start is not needed. (v) The finite-$\lambda$ spurious-support phenomenon
+means exact-support criteria are unsuitable for phase-transition success; we
+report support F1 separately.
+
+\section{Conclusion}
+
+We benchmarked seven solver families for the Lasso under one protocol with KKT
+and dual certificates. Key findings: restarted FISTA dominates in
+time-to-tolerance (restart 52\%, BB 33\% of the gain; continuation negative in
+the noise-free regime); convex methods share the estimator's phase boundary and
+budget-limited boundary shifts are computational; OMP excels at low noise and
+collapses at high noise; restart is the main conditioning-robustness component;
+and transform-operator sensing restores near-linear scaling where dense gemv
+hits the memory wall. Future work: restarted PDHG/ADMM with acceleration,
+GPU batched-gemm solvers for dense sensing, and continuation schedules that
+adapt to the instance conditioning.
+
+\bibliographystyle{plain}
+\bibliography{refs}
+
+\end{document}

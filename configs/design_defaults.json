@@ -1,0 +1,130 @@
+{
+  "seed": 20261128,
+  "threads": 32,
+  "threads_env": ["MKL_NUM_THREADS", "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"],
+  "paths": {
+    "data": "data",
+    "raw": "results/raw",
+    "figures": "results/figures",
+    "tables": "results/tables",
+    "hist": "results/raw/hist"
+  },
+  "synthetic": {
+    "n": 1024,
+    "m": 512,
+    "k": 50,
+    "noise_rel": 0.0,
+    "lambda_frac": 1e-4,
+    "seeds": [0, 1, 2, 3, 4],
+    "max_iter": {
+      "ista": 20000,
+      "fista": 5000,
+      "fista_restart": 5000,
+      "sar_fista": 5000,
+      "admm": 20000,
+      "pdhg": 100000,
+      "cd": 5000,
+      "omp": 50
+    }
+  },
+  "phase_transition": {
+    "n": 256,
+    "delta_grid": [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
+    "rho_grid": [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5],
+    "seeds": 10,
+    "max_iter": 2000,
+    "lambda_frac": 1e-4,
+    "reference": {
+      "solver": "fista",
+      "max_iter": 20000
+    }
+  },
+  "images": {
+    "budget": 300,
+    "lam_select_iters": 200,
+    "olivetti": {
+      "size": 64,
+      "val_subjects": [0, 1],
+      "test_subjects": [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+      "test_images": 60,
+      "rates": [0.1, 0.25, 0.5],
+      "mask_seeds": [0, 1, 2],
+      "basis": "db4",
+      "level": 4,
+      "lambda_grid_frac": [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2],
+      "admm_rho_rel_to_L": [0.01, 0.1, 1.0, 10.0],
+      "cd_test_images": 20
+    },
+    "natural": {
+      "size": 128,
+      "patch_size": 128,
+      "patches_per_image": 5,
+      "val_patches_per_image": 1,
+      "rates": [0.25, 0.5],
+      "dense_rates": [0.25],
+      "basis": "db4",
+      "level": 4,
+      "lambda_grid_frac": [1e-3, 3e-3, 1e-2, 3e-2],
+      "lam_val_patches": 2
+    },
+    "shepp_logan": {
+      "size": 128,
+      "rates": [0.25, 0.5],
+      "basis": "db4",
+      "level": 4,
+      "mask_seeds": [0, 1, 2]
+    }
+  },
+  "noise_stability": {
+    "n": 512,
+    "m": 256,
+    "k": 20,
+    "sigma_rel": [0.0, 0.01, 0.05, 0.1],
+    "seeds": [0, 1, 2, 3, 4],
+    "alpha_grid": [0.5, 1.0, 2.0],
+    "val_seeds": [100, 101],
+    "lambda_frac_zero_noise": 1e-4
+  },
+  "ablation": {
+    "lam_fracs": [1e-4, 1e-5],
+    "budget": 5000
+  },
+  "conditioning": {
+    "n": 256,
+    "m": 128,
+    "k": 10,
+    "kappa": [10, 100, 1000, 10000],
+    "seeds": [0, 1, 2],
+    "solvers": ["ista", "fista", "fista_restart", "sar_fista", "admm", "pdhg"],
+    "max_iter": {
+      "ista": 500000,
+      "fista": 50000,
+      "fista_restart": 50000,
+      "sar_fista": 50000,
+      "admm": 50000,
+      "pdhg": 100000
+    }
+  },
+  "solvers": {
+    "ista_step": "1/L",
+    "admm_rho_rel_to_L": [0.01, 0.1, 1.0, 10.0],
+    "pdhg_tau_sigma": "0.99/sqrt(L)",
+    "sar": {
+      "bb_clip_rel_to_L": [0.001, 1000.0],
+      "backtracking_max": 20,
+      "continuation_steps": 8,
+      "debias_tau": 1e-4,
+      "debias_solver": "lsqr",
+      "debias_lsqr_iters": 300,
+      "debias_lsqr_tol": 1e-9
+    }
+  },
+  "stopping": {
+    "kkt_tol": 1e-4,
+    "objective_gap_tol": 1e-8,
+    "time_cap_sec": 300,
+    "kkt_zero_thresh": 1e-12,
+    "support_rel": 1e-8,
+    "record_every_image": 50
+  }
+}

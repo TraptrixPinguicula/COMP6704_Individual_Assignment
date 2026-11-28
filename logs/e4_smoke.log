@@ -1,0 +1,48 @@
+[e4:e4] sensing=s1 size=64 delta=0.1 lam_frac=0.01 rho_rel=0.1
+[e4:e4] s1 d=0.1 img=0 mask=0 done (6 solvers)
+[e4:e4] s1 d=0.1 img=1 mask=0 done (6 solvers)
+[e4:e4] s1 d=0.1 img=2 mask=0 done (6 solvers)
+[e4:e4] s1 d=0.1 img=3 mask=0 done (6 solvers)
+[e4:e4] s1 d=0.1 img=4 mask=0 done (6 solvers)
+[e4:e4] sensing=s2 size=64 delta=0.1 lam_frac=0.003 rho_rel=0.1
+[e4:e4] s2 d=0.1 img=0 mask=0 done (6 solvers)
+[e4:e4] s2 d=0.1 img=1 mask=0 done (6 solvers)
+[e4:e4] s2 d=0.1 img=2 mask=0 done (6 solvers)
+[e4:e4] s2 d=0.1 img=3 mask=0 done (6 solvers)
+[e4:e4] s2 d=0.1 img=4 mask=0 done (6 solvers)
+[e4:e4] sensing=s3 size=64 delta=0.1 lam_frac=0.003 rho_rel=1.0
+[e4:e4] s3 d=0.1 img=0 mask=0 done (4 solvers)
+[e4:e4] s3 d=0.1 img=1 mask=0 done (4 solvers)
+[e4:e4] s3 d=0.1 img=2 mask=0 done (4 solvers)
+[e4:e4] s3 d=0.1 img=3 mask=0 done (4 solvers)
+[e4:e4] s3 d=0.1 img=4 mask=0 done (4 solvers)
+[e4:e4] sensing=s2 size=128 delta=0.25 lam_frac=0.001 rho_rel=1.0
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\src\experiment_images.py", line 327, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\src\experiment_images.py", line 322, in main
+    run_e4(cfg, args.smoke)
+    ~~~~~~^^^^^^^^^^^^^^^^^
+  File "C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\src\experiment_images.py", line 294, in run_e4
+    _process_set(cfg, sink, "e4", sensing, nc["size"], delta, mask_seeds,
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 test_patches[: (4 if smoke else len(test_patches))],
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 val_patches, nc["level"], budget, kkt_tol, time_cap,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 record_every, 0, 50 if smoke else 150, smoke,
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                 solvers=natural_solvers)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\src\experiment_images.py", line 230, in _process_set
+    xd, dstatus = _debias_image(solver, sensing, A_dense, A, y, res.x,
+                  ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                debias_lsqr_iters)
+                                ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\69442\Desktop\COMP 6704\COMP6704_Individual_Assignment\src\experiment_images.py", line 124, in _debias_image
+    AS = A_dense[:, sup]
+         ~~~~~~~^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

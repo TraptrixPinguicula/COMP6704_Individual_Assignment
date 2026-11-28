@@ -1,0 +1,10 @@
+,iter_to_tol,iter_to_tol,time_to_tol,time_to_tol
+,mean,std,mean,std
+solver,,,,
+admm,11680.0,1838.05,20.05,3.75
+cd,1400.2,205.68,14.28,2.5
+fista,848.4,68.97,0.71,0.08
+fista_restart,408.4,37.47,0.36,0.04
+ista,11617.2,1836.01,9.5,1.41
+pdhg,4878.6,757.93,4.22,0.86
+sar_fista,271.8,31.12,0.84,0.14

@@ -1,0 +1,11 @@
+# Pinned environment for COMP 6704 individual assignment
+# Verified on the target machine (Windows 11, Python 3.13.5, Anaconda).
+numpy==2.1.3
+scipy==1.15.3
+scikit-learn==1.6.1
+scikit-image==0.25.0
+PyWavelets==1.8.0
+matplotlib==3.10.0
+pandas==2.2.3
+joblib==1.4.2
+pytest==8.3.4

@@ -1,0 +1,24 @@
+[e6] n=256 dense fista threads=32 0.021ms/iter rss=0MB t2kkt=0.0s kkt
+[e6] n=256 dense sar_fista threads=32 0.085ms/iter rss=0MB t2kkt=0.5s kkt
+[e6] n=256 dense pdhg threads=32 0.019ms/iter rss=0MB t2kkt=0.0s kkt
+[e6] n=256 dense admm threads=32 0.103ms/iter rss=6MB t2kkt=0.2s kkt
+[e6] n=1024 dense fista threads=32 0.124ms/iter rss=0MB t2kkt=0.1s kkt
+[e6] n=1024 dense sar_fista threads=32 0.420ms/iter rss=0MB t2kkt=2.8s kkt
+[e6] n=1024 dense pdhg threads=32 0.116ms/iter rss=0MB t2kkt=0.3s kkt
+[e6] n=1024 dense admm threads=32 2.042ms/iter rss=6MB t2kkt=4.4s kkt
+[e6] n=4096 dense fista threads=32 3.274ms/iter rss=0MB t2kkt=3.2s kkt
+[e6] n=4096 dense sar_fista threads=32 10.803ms/iter rss=1MB t2kkt=76.4s kkt
+[e6] n=4096 dense pdhg threads=32 3.482ms/iter rss=0MB t2kkt=3.3s kkt
+[e6] n=4096 dense admm threads=32 37.846ms/iter rss=34MB t2kkt=70.8s kkt
+[e6] n=16384 operator fista threads=32 2.074ms/iter rss=0MB t2kkt=11.3s kkt
+[e6] n=16384 operator sar_fista threads=32 6.844ms/iter rss=1MB t2kkt=295.1s kkt
+[e6] n=16384 operator pdhg threads=32 2.289ms/iter rss=0MB t2kkt=102.3s max_iter
+[e6] n=1024 dense fista threads=1 0.179ms/iter rss=0MB t2kkt=0.2s kkt
+[e6] n=1024 dense sar_fista threads=1 0.620ms/iter rss=-0MB t2kkt=3.5s kkt
+[e6] n=1024 dense pdhg threads=1 0.176ms/iter rss=0MB t2kkt=0.3s kkt
+[e6] n=1024 dense admm threads=1 1.787ms/iter rss=0MB t2kkt=4.7s kkt
+[e6] n=4096 dense fista threads=1 4.281ms/iter rss=0MB t2kkt=3.9s kkt
+[e6] n=4096 dense sar_fista threads=1 12.627ms/iter rss=0MB t2kkt=86.5s kkt
+[e6] n=4096 dense pdhg threads=1 4.427ms/iter rss=0MB t2kkt=3.9s kkt
+[e6] n=4096 dense admm threads=1 45.713ms/iter rss=0MB t2kkt=81.7s kkt
+[e6] total wall-clock 779.4s
